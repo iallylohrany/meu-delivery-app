@@ -163,7 +163,7 @@ class _EnderecosScreenState extends State<EnderecosScreen> {
     }
 
     if (_enderecos.isEmpty) {
-      return _MensagemTela(
+      return const _MensagemTela(
         icone: Icons.location_off_outlined,
         titulo: 'Nenhum endereço cadastrado',
         descricao: 'Toque no + para adicionar seu primeiro endereço.',

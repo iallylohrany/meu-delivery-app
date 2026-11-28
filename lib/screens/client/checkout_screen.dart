@@ -527,7 +527,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        previa?.mensagem ?? 'Este endereço está fora da área de entrega.',
+                        previa.mensagem ?? 'Este endereço está fora da área de entrega.',
                         style: const TextStyle(color: Colors.red),
                       ),
                     ),

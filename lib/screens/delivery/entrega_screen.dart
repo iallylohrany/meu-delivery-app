@@ -32,7 +32,7 @@ class _EntregaScreenState extends State<EntregaScreen> {
       if (!mounted) return;
       setState(() => _entrega = atual);
     } on EntregadorException {
-    
+      // Falha ao recarregar: mantém os dados atuais da entrega na tela.
     }
   }
 
@@ -394,7 +394,7 @@ class _EntregaScreenState extends State<EntregaScreen> {
     final status = _entrega.status;
     if (!status.ehAtiva) return null;
 
-    final carregando = const SizedBox(
+    const carregando = SizedBox(
       width: 20,
       height: 20,
       child: CircularProgressIndicator(strokeWidth: 2),

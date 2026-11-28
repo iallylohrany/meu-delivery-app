@@ -79,7 +79,7 @@ class _AvaliacaoScreenState extends State<AvaliacaoScreen> {
             return;
           }
         } on PedidoException {
-         
+          // Não foi possível confirmar no servidor; segue para o aviso de erro abaixo.
         }
       }
 

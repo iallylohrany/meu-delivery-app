@@ -46,6 +46,8 @@ class LojaCard extends StatelessWidget {
                       loja.categoria,
                       style: TextStyle(color: Colors.grey.shade600),
                     ),
+                    const SizedBox(height: 4),
+                    _Nota(loja: loja),
                     const SizedBox(height: 6),
                     Row(
                       children: [

@@ -40,17 +40,19 @@ Future<void> repetirPedido(BuildContext context, Pedido pedido) async {
     try {
       resultado = await _executar(context, pedido.id, substituir: true);
     } on PedidoException catch (e2) {
+      if (!context.mounted) return;
       _avisar(context, e2.mensagem);
       return;
     } on PedidoConflitoLojaException {
       return;
     }
   } on PedidoException catch (e) {
+    if (!context.mounted) return;
     _avisar(context, e.mensagem);
     return;
   }
 
-  if (resultado == null || !context.mounted) return;
+  if (!context.mounted) return;
   await _mostrarResultado(context, resultado);
 }
 
