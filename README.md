@@ -15,6 +15,34 @@ App em Flutter/Dart. Inclui as tarefas:
 - **A11** — App do entregador: coleta, entrega e insucesso
 - **A12** — Avaliação da loja e do entregador
 
+## Estado da integração com a API
+
+O app foi desenvolvido e testado contra o **servidor de teste** (`mock_server.js`),
+que simula as rotas combinadas para o projeto. É com ele que esta versão
+(branch `principal`) roda de ponta a ponta, incluindo o lado do entregador.
+
+A integração com a **API real** da equipe (Node/Express + PostgreSQL) está pronta
+na branch **`adaptacao-api`**. Ela troca as rotas e os campos do app pelos da API,
+move o carrinho para o aparelho (a API só calcula valores), leva o entregador a
+fazer login e trata o status `despachado`.
+
+Essa branch só será unida à `principal` depois que a API tiver o cálculo da
+distância de entrega corrigido: hoje um endereço novo é recusado como "fora da
+área de entrega", e por isso nenhum cliente novo consegue fechar pedido.
+
+### Para rodar esta versão (com o servidor de teste)
+
+```bash
+# terminal 1
+node mock_server.js
+
+# terminal 2
+flutter pub get
+flutter run
+```
+
+No emulador Android o endereço padrão `http://10.0.2.2:3000` já funciona.
+
 ## Como rodar
 
 ```bash
