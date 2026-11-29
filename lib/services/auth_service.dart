@@ -20,6 +20,16 @@ class AuthService {
       'Não foi possível conectar ao servidor. Tente novamente.';
 
   
+  /// A API devolve erros como { "mensagem": "..." }.
+  static String _mensagemDaApi(http.Response r, String padrao) {
+    try {
+      final corpo = jsonDecode(r.body);
+      final m = corpo is Map ? corpo['mensagem'] : null;
+      if (m is String && m.isNotEmpty) return m;
+    } catch (_) {}
+    return padrao;
+  }
+
   static Future<void> login({
     required String email,
     required String senha,
@@ -46,11 +56,15 @@ class AuthService {
         throw AuthException('Servidor não retornou um token válido.');
       }
       await TokenStorage.salvarToken(token);
+      final usuario = dados['usuario'];
+      final perfil = usuario is Map ? usuario['id_perfil'] : null;
+      if (perfil != null) {
+        await TokenStorage.salvarPerfil(int.tryParse(perfil.toString()) ?? 3);
+      }
       return;
     }
 
-   
-    throw AuthException(_mensagemCredenciaisInvalidas);
+    throw AuthException(_mensagemDaApi(resposta, _mensagemCredenciaisInvalidas));
   }
 
 
@@ -94,7 +108,10 @@ class AuthService {
     }
 
     throw AuthException(
-      'Não foi possível concluir o cadastro. Verifique os dados.',
+      _mensagemDaApi(
+        resposta,
+        'Não foi possível concluir o cadastro. Verifique os dados.',
+      ),
     );
   }
 

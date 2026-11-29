@@ -9,14 +9,14 @@ class AppConfig {
   static const String healthCheckPath = '/health';
 
 
-  static const String authLoginPath = '/auth/login';
-  static const String authRegisterPath = '/auth/cadastro';
-  static const String authMePath = '/auth/me';
+  static const String authLoginPath = '/login';
+  static const String authRegisterPath = '/clientes';
+  static const String authMePath = '/perfil';
 
 
   static String cardapioPath(dynamic lojaId) => '/lojas/$lojaId/cardapio';
   static const String lojasPath = '/lojas';
-  static const String categoriasPath = '/categorias';
+  static const String categoriasPath = '/categorias'; // a API não tem: o app deriva das lojas
   
 
   static const String enderecosPath = '/enderecos';

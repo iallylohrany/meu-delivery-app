@@ -85,6 +85,7 @@ class _CardapioScreenState extends State<CardapioScreen> {
       builder: (_) => ProdutoDetailModal(
         produto: produto,
         lojaId: widget.loja.id,
+        lojaNome: widget.loja.nome,
       ),
     );
     if (adicionado == true) _carregarCarrinho();

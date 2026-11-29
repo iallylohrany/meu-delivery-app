@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import '../services/auth_service.dart';
+import '../services/token_storage.dart';
 import 'client/client_home_screen.dart';
+import 'delivery/delivery_home_screen.dart';
 import 'error_screen.dart';
 import 'profile_select_screen.dart';
 
@@ -50,8 +52,14 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
 
     if (logado) {
+      final perfil = await TokenStorage.obterPerfil();
+      if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const ClientHomeScreen()),
+        MaterialPageRoute(
+          builder: (_) => perfil == 4
+              ? const DeliveryHomeScreen()
+              : const ClientHomeScreen(),
+        ),
       );
     } else {
       Navigator.of(context).pushReplacement(

@@ -8,6 +8,7 @@ class ProdutoDetailModal extends StatefulWidget {
 
   
   final String lojaId;
+  final String? lojaNome;
 
  
   final ItemCarrinho? itemExistente;
@@ -16,6 +17,7 @@ class ProdutoDetailModal extends StatefulWidget {
     super.key,
     required this.produto,
     required this.lojaId,
+    this.lojaNome,
     this.itemExistente,
   });
 
@@ -129,6 +131,8 @@ class _ProdutoDetailModalState extends State<ProdutoDetailModal> {
           complementos: _complementosParaApi,
           observacao: _observacaoController.text.trim(),
           substituir: substituir,
+          produto: widget.produto,
+          lojaNome: widget.lojaNome,
         );
       }
 

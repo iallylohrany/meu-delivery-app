@@ -2,10 +2,23 @@ import 'avaliacao.dart';
 import 'carrinho.dart';
 import 'endereco.dart';
 
+/// A API manda números como texto ("25.00"); aceita os dois.
+double _dbl(dynamic v) =>
+    v is num ? v.toDouble() : (double.tryParse('${v ?? ''}'.replaceAll(',', '.')) ?? 0);
+
+/// Primeiro valor não nulo entre várias chaves possíveis (API × mock).
+dynamic _pega(Map<String, dynamic> j, List<String> chaves) {
+  for (final c in chaves) {
+    if (j[c] != null) return j[c];
+  }
+  return null;
+}
+
 enum StatusPedido {
   aguardandoConfirmacao,
   emPreparo,
   pronto,
+  despachado,
   aCaminho,
   entregue,
   recusado,
@@ -21,6 +34,8 @@ enum StatusPedido {
         return StatusPedido.emPreparo;
       case 'pronto':
         return StatusPedido.pronto;
+      case 'despachado':
+        return StatusPedido.despachado;
       case 'a_caminho':
         return StatusPedido.aCaminho;
       case 'entregue':
@@ -44,6 +59,8 @@ enum StatusPedido {
         return 'Em preparo';
       case StatusPedido.pronto:
         return 'Pronto';
+      case StatusPedido.despachado:
+        return 'Entregador a caminho da loja';
       case StatusPedido.aCaminho:
         return 'A caminho';
       case StatusPedido.entregue:
@@ -89,13 +106,23 @@ class ItemPedido {
 
   factory ItemPedido.fromJson(Map<String, dynamic> json) {
     return ItemPedido(
-      nome: json['nome'] as String? ?? '',
-      quantidade: (json['quantidade'] as num?)?.toInt() ?? 1,
-      observacao: json['observacao'] as String? ?? '',
+      nome: (_pega(json, ['nome', 'produto', 'nome_produto']) ?? '').toString(),
+      quantidade: _dbl(json['quantidade'] ?? 1).toInt(),
+      observacao: (json['observacao'] ?? '').toString(),
       complementos: (json['complementos'] as List? ?? [])
-          .map((c) => c.toString())
+          .map((c) => c is Map
+              ? (_pega(c.cast<String, dynamic>(), ['nome', 'complemento']) ?? '')
+                  .toString()
+              : c.toString())
           .toList(),
-      precoItem: (json['precoItem'] as num? ?? 0.0).toDouble(),
+      precoItem: _dbl(_pega(json, [
+            'precoItem',
+            'preco_total',
+            'subtotal',
+            'valor_total',
+          ]) ??
+          (_dbl(json['preco_unitario'] ?? json['preco']) *
+              _dbl(json['quantidade'] ?? 1))),
     );
   }
 }
@@ -181,29 +208,49 @@ class Pedido {
 
   factory Pedido.fromJson(Map<String, dynamic> json) {
     return Pedido(
-      id: (json['id'] ?? '').toString(),
-      numero: (json['numero'] as num?)?.toInt() ?? 0,
-      lojaId: (json['lojaId'] ?? '').toString(),
-      lojaNome: json['lojaNome'] as String? ?? '',
+      id: (_pega(json, ['id_pedido', 'id']) ?? '').toString(),
+      numero: _dbl(_pega(json, ['numero', 'id_pedido', 'id']) ?? 0).toInt(),
+      lojaId: (_pega(json, ['id_loja', 'lojaId']) ?? '').toString(),
+      lojaNome: (_pega(json, ['nome_loja', 'lojaNome']) ?? '').toString(),
       status: StatusPedido.fromApi(json['status'] as String?),
       itens: (json['itens'] as List? ?? [])
           .map((i) => ItemPedido.fromJson(i as Map<String, dynamic>))
           .toList(),
-      subtotal: (json['subtotal'] as num? ?? 0.0).toDouble(),
-      taxaEntrega: (json['taxaEntrega'] as num? ?? 0.0).toDouble(),
-      total: (json['total'] as num? ?? 0.0).toDouble(),
+      subtotal: _dbl(json['subtotal']),
+      taxaEntrega: _dbl(_pega(json, ['taxa_entrega', 'taxaEntrega'])),
+      total: _dbl(json['total']),
       endereco:
           Endereco.fromJson((json['endereco'] as Map?)?.cast<String, dynamic>() ?? {}),
-      pagamento: PagamentoPedido.fromJson(
-        (json['pagamento'] as Map?)?.cast<String, dynamic>() ?? {},
-      ),
-      tempoEstimadoMin: (json['tempoEstimadoMin'] as num?)?.toInt(),
-      entregadorNome: json['entregadorNome'] as String?,
-      motivo: json['motivo'] as String?,
-      criadoEm: DateTime.tryParse(json['criadoEm'] as String? ?? '')?.toLocal(),
+      pagamento: json['pagamento'] is Map
+          ? PagamentoPedido.fromJson(
+              (json['pagamento'] as Map).cast<String, dynamic>(),
+            )
+          : PagamentoPedido(
+              forma: (json['forma_pagamento'] ?? '').toString(),
+              trocoPara: json['troco'] == null ? null : _dbl(json['troco']),
+            ),
+      tempoEstimadoMin: _pega(json, ['tempo_estimado', 'tempoEstimadoMin']) ==
+              null
+          ? null
+          : _dbl(_pega(json, ['tempo_estimado', 'tempoEstimadoMin'])).toInt(),
+      entregadorNome:
+          _pega(json, ['nome_entregador', 'entregadorNome'])?.toString(),
+      motivo: json['motivo']?.toString(),
+      criadoEm: DateTime.tryParse(
+              (_pega(json, ['data_pedido', 'criadoEm']) ?? '').toString())
+          ?.toLocal(),
       avaliacao: json['avaliacao'] is Map
           ? Avaliacao.fromJson((json['avaliacao'] as Map).cast<String, dynamic>())
-          : null,
+          : (json['avaliacao_loja'] != null
+              ? Avaliacao(
+                  notaLoja: _dbl(json['avaliacao_loja']).toInt(),
+                  notaEntregador: json['avaliacao_entregador'] == null
+                      ? null
+                      : _dbl(json['avaliacao_entregador']).toInt(),
+                  comentario: '',
+                  criadaEm: null,
+                )
+              : null),
     );
   }
 }

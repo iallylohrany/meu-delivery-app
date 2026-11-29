@@ -26,17 +26,31 @@ class Loja {
 
   factory Loja.fromJson(Map<String, dynamic> json) {
     return Loja(
-      id: (json['id'] ?? '').toString(),
+      id: (json['id_loja'] ?? json['id'] ?? '').toString(),
       nome: json['nome'] as String? ?? 'Sem nome',
       categoria: json['categoria'] as String? ?? 'Outros',
-      fotoUrl: json['fotoUrl'] as String?,
-      tempoEstimadoMin: (json['tempoEstimadoMin'] as num?)?.toInt() ?? 0,
-      taxaEntrega: (json['taxaEntrega'] as num?)?.toDouble() ?? 0,
+      fotoUrl: (json['foto'] ?? json['fotoUrl']) as String?,
+      tempoEstimadoMin:
+          _numero(json['tempo_estimado'] ?? json['tempoEstimadoMin'])?.toInt() ??
+              0,
+      taxaEntrega: _numero(json['taxa'] ?? json['taxaEntrega'])?.toDouble() ?? 0,
     
       aberta: json['aberta'] as bool? ?? false,
-      mediaAvaliacao: (json['mediaAvaliacao'] as num?)?.toDouble(),
-      totalAvaliacoes: (json['totalAvaliacoes'] as num?)?.toInt() ?? 0,
+      mediaAvaliacao:
+          _numero(json['media_avaliacoes'] ?? json['mediaAvaliacao'])
+              ?.toDouble(),
+      totalAvaliacoes:
+          _numero(json['total_avaliacoes'] ?? json['totalAvaliacoes'])
+                  ?.toInt() ??
+              0,
     );
+  }
+
+  /// A API manda números como texto ("25.00"); aceita os dois.
+  static num? _numero(dynamic v) {
+    if (v == null) return null;
+    if (v is num) return v;
+    return num.tryParse(v.toString().replaceAll(',', '.'));
   }
 
   String get mediaFormatada =>

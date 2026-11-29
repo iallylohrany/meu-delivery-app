@@ -41,8 +41,8 @@ class EnderecoService {
   static String _mensagemDoCorpo(http.Response resposta, String padrao) {
     try {
       final corpo = jsonDecode(resposta.body);
-      if (corpo is Map && corpo['error'] is String) {
-        return corpo['error'] as String;
+      if (corpo is Map && corpo['mensagem'] is String) {
+        return corpo['mensagem'] as String;
       }
     } catch (_) {
      
@@ -98,7 +98,19 @@ class EnderecoService {
       );
     }
 
-    return Endereco.fromJson(jsonDecode(resposta.body) as Map<String, dynamic>);
+    final criado = _enderecoDoCorpo(resposta.body);
+    // A API ignora `favorito` no POST: marca em seguida, se foi pedido.
+    if (endereco.favorito && criado.id.isNotEmpty) {
+      await marcarFavorito(criado.id);
+      return criado.copyWith(favorito: true);
+    }
+    return criado;
+  }
+
+  static Endereco _enderecoDoCorpo(String corpoTexto) {
+    final c = jsonDecode(corpoTexto) as Map<String, dynamic>;
+    final dados = c['endereco'] is Map ? c['endereco'] : c;
+    return Endereco.fromJson(dados as Map<String, dynamic>);
   }
 
   static Future<Endereco> atualizarEndereco(Endereco endereco) async {
@@ -123,7 +135,7 @@ class EnderecoService {
       );
     }
 
-    return Endereco.fromJson(jsonDecode(resposta.body) as Map<String, dynamic>);
+    return _enderecoDoCorpo(resposta.body);
   }
 
   static Future<void> removerEndereco(String id) async {
@@ -155,7 +167,7 @@ class EnderecoService {
     http.Response resposta;
     try {
       resposta = await http
-          .post(uri, headers: await _cabecalhos())
+          .patch(uri, headers: await _cabecalhos())
           .timeout(AppConfig.apiTimeout);
     } catch (_) {
       _tratarErroConexao();

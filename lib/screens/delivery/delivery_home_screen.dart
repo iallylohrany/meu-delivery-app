@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../services/auth_service.dart';
+import '../profile_select_screen.dart';
 import '../../widgets/placeholder_content.dart';
 import 'entregas_screen.dart';
 import 'ganhos_screen.dart';
@@ -24,7 +26,23 @@ class _DeliveryHomeScreenState extends State<DeliveryHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_titulos[_indiceAtual])),
+      appBar: AppBar(
+        title: Text(_titulos[_indiceAtual]),
+        actions: [
+          IconButton(
+            tooltip: 'Sair',
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              final navegador = Navigator.of(context);
+              await AuthService.sair();
+              navegador.pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const ProfileSelectScreen()),
+                (route) => false,
+              );
+            },
+          ),
+        ],
+      ),
       body: _indiceAtual == 0
           ? const EntregasScreen()
           : _indiceAtual == 1

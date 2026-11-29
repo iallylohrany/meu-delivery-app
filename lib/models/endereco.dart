@@ -21,13 +21,14 @@ class Endereco {
 
   factory Endereco.fromJson(Map<String, dynamic> json) {
     return Endereco(
-      id: (json['id'] ?? '').toString(),
+      id: (json['id_endereco'] ?? json['id'] ?? '').toString(),
       rua: json['rua'] as String? ?? '',
-      numero: json['numero'] as String? ?? '',
-      complemento: json['complemento'] as String? ?? '',
-      bairro: json['bairro'] as String? ?? '',
-      cidade: json['cidade'] as String? ?? '',
-      pontoReferencia: json['pontoReferencia'] as String? ?? '',
+      numero: (json['numero'] ?? '').toString(),
+      complemento: (json['complemento'] ?? '').toString(),
+      bairro: (json['bairro'] ?? '').toString(),
+      cidade: (json['cidade'] ?? '').toString(),
+      pontoReferencia:
+          (json['ponto_referencia'] ?? json['pontoReferencia'] ?? '').toString(),
       favorito: json['favorito'] as bool? ?? false,
     );
   }
@@ -39,7 +40,7 @@ class Endereco {
       'complemento': complemento,
       'bairro': bairro,
       'cidade': cidade,
-      'pontoReferencia': pontoReferencia,
+      'ponto_referencia': pontoReferencia,
       'favorito': favorito,
     };
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'client/auth/login_screen.dart';
-import 'delivery/delivery_home_screen.dart';
 
 
 class ProfileSelectScreen extends StatelessWidget {
@@ -49,9 +48,11 @@ class ProfileSelectScreen extends StatelessWidget {
                     child: Text('Sou Entregador'),
                   ),
                   onPressed: () {
-                    Navigator.of(context).pushReplacement(
+                    // O entregador também entra com e-mail e senha; o perfil
+                    // vem da API e a tela de login leva à área dele.
+                    Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => const DeliveryHomeScreen(),
+                        builder: (_) => const LoginScreen(),
                       ),
                     );
                   },

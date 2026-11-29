@@ -37,7 +37,7 @@ class LojaService {
   }) async {
     final params = <String, String>{};
     if (busca != null && busca.trim().isNotEmpty) {
-      params['busca'] = busca.trim();
+      params['nome'] = busca.trim();
     }
     if (categoria != null && categoria.isNotEmpty) {
       params['categoria'] = categoria;
@@ -75,19 +75,11 @@ class LojaService {
 
  
   static Future<List<String>> listarCategorias() async {
+    // A API não tem rota de categorias: tira das próprias lojas.
     try {
-      final uri =
-          Uri.parse('${AppConfig.apiBaseUrl}${AppConfig.categoriasPath}');
-      final resposta = await http
-          .get(uri, headers: await _cabecalhos())
-          .timeout(AppConfig.apiTimeout);
-
-      if (resposta.statusCode != 200) return [];
-
-      final corpo = jsonDecode(resposta.body);
-      final lista =
-          corpo is List ? corpo : (corpo['categorias'] as List? ?? []);
-      return lista.map((e) => e.toString()).toList();
+      final lojas = await listarLojas();
+      final nomes = lojas.map((l) => l.categoria).toSet().toList()..sort();
+      return nomes;
     } catch (_) {
       return [];
     }
@@ -123,9 +115,7 @@ class LojaService {
     }
 
     final corpo = jsonDecode(resposta.body);
-    final lista = corpo is List ? corpo : (corpo['categorias'] as List? ?? []);
-    return lista
-        .map((e) => Categoria.fromJson(e as Map<String, dynamic>))
-        .toList();
+    final lista = corpo is List ? corpo : (corpo['cardapio'] as List? ?? []);
+    return Categoria.agruparLinhasDaApi(lista);
   }
 }

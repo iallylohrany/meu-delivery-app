@@ -1,3 +1,13 @@
+double _dbl(dynamic v) =>
+    v is num ? v.toDouble() : (double.tryParse('${v ?? ''}'.replaceAll(',', '.')) ?? 0);
+
+dynamic _pega(Map<String, dynamic> j, List<String> chaves) {
+  for (final c in chaves) {
+    if (j[c] != null) return j[c];
+  }
+  return null;
+}
+
 enum StatusEntrega {
   indoParaLoja,
   aCaminho,
@@ -7,12 +17,14 @@ enum StatusEntrega {
 
   static StatusEntrega fromApi(String? valor) {
     switch (valor) {
+      case 'despachado':
       case 'indo_para_loja':
         return StatusEntrega.indoParaLoja;
       case 'a_caminho':
         return StatusEntrega.aCaminho;
       case 'entregue':
         return StatusEntrega.entregue;
+      case 'nao_entregue':
       case 'insucesso':
         return StatusEntrega.insucesso;
       default:
@@ -54,10 +66,14 @@ class ItemEntrega {
 
   factory ItemEntrega.fromJson(Map<String, dynamic> json) {
     return ItemEntrega(
-      nome: json['nome'] as String? ?? '',
-      quantidade: (json['quantidade'] as num?)?.toInt() ?? 1,
-      observacao: json['observacao'] as String? ?? '',
-      complementos: (json['complementos'] as List? ?? []).map((c) => c.toString()).toList(),
+      nome: (_pega(json, ['nome', 'produto', 'nome_produto']) ?? '').toString(),
+      quantidade: _dbl(json['quantidade'] ?? 1).toInt(),
+      observacao: (json['observacao'] ?? '').toString(),
+      complementos: (json['complementos'] as List? ?? [])
+          .map((c) => c is Map
+              ? (c['nome'] ?? c['complemento'] ?? '').toString()
+              : c.toString())
+          .toList(),
     );
   }
 }
@@ -94,21 +110,31 @@ class Entrega {
 
   factory Entrega.fromJson(Map<String, dynamic> json) {
     return Entrega(
-      id: (json['id'] ?? '').toString(),
-      pedidoId: json['pedidoId']?.toString(),
-      lojaNome: json['lojaNome'] as String? ?? '',
-      origem: json['origem'] as String? ?? '',
-      destino: json['destino'] as String? ?? '',
-      pontoReferencia: json['pontoReferencia'] as String? ?? '',
+      id: (_pega(json, ['id_pedido', 'id']) ?? '').toString(),
+      pedidoId: _pega(json, ['id_pedido', 'pedidoId'])?.toString(),
+      lojaNome: (_pega(json, ['nome_loja', 'lojaNome']) ?? '').toString(),
+      origem: json['origem']?.toString() ??
+          '${json['nome_loja'] ?? ''} · ${json['endereco_loja'] ?? ''}',
+      destino: json['destino']?.toString() ?? _destinoDaApi(json),
+      pontoReferencia:
+          (_pega(json, ['ponto_referencia', 'pontoReferencia']) ?? '').toString(),
       itens: (json['itens'] as List? ?? [])
           .map((i) => ItemEntrega.fromJson(i as Map<String, dynamic>))
           .toList(),
-      distanciaKm: (json['distanciaKm'] as num? ?? 0.0).toDouble(),
-      valor: (json['valor'] as num? ?? 0.0).toDouble(),
+      distanciaKm: _dbl(_pega(json, ['distancia_km', 'distanciaKm'])),
+      valor: _dbl(_pega(json, ['valor_entrega', 'valor'])),
       status: StatusEntrega.fromApi(json['status'] as String?),
-      motivoInsucesso: json['motivoInsucesso'] as String?,
-      finalizadaEm: DateTime.tryParse(json['finalizadaEm'] as String? ?? '')?.toLocal(),
+      motivoInsucesso: (_pega(json, ['motivo', 'motivoInsucesso']))?.toString(),
+      finalizadaEm: DateTime.tryParse(
+              (_pega(json, ['finalizadaEm', 'data_entrega']) ?? '').toString())
+          ?.toLocal(),
     );
+  }
+
+  static String _destinoDaApi(Map<String, dynamic> j) {
+    final rua = '${j['rua'] ?? ''}, ${j['numero'] ?? ''}'.trim();
+    final bairro = '${j['bairro'] ?? ''}'.trim();
+    return bairro.isEmpty ? rua : '$rua - $bairro';
   }
 
   
@@ -151,11 +177,14 @@ class GanhoEntrega {
 
   factory GanhoEntrega.fromJson(Map<String, dynamic> json) {
     return GanhoEntrega(
-      id: (json['id'] ?? '').toString(),
-      lojaNome: json['lojaNome'] as String? ?? '',
-      destino: json['destino'] as String? ?? '',
-      valor: (json['valor'] as num? ?? 0.0).toDouble(),
-      finalizadaEm: DateTime.tryParse(json['finalizadaEm'] as String? ?? '')?.toLocal(),
+      id: (_pega(json, ['id_pedido', 'id']) ?? '').toString(),
+      lojaNome: (_pega(json, ['nome_loja', 'lojaNome']) ?? '').toString(),
+      destino: (json['destino'] ?? '').toString(),
+      valor: _dbl(_pega(json, ['valor_entrega', 'valor'])),
+      finalizadaEm: DateTime.tryParse(
+              (_pega(json, ['finalizadaEm', 'data_entrega', 'data']) ?? '')
+                  .toString())
+          ?.toLocal(),
     );
   }
 }
@@ -177,9 +206,11 @@ class GanhosDoDia {
 
   factory GanhosDoDia.fromJson(Map<String, dynamic> json) {
     return GanhosDoDia(
-      data: json['data'] as String? ?? '',
-      quantidade: (json['quantidade'] as num?)?.toInt() ?? 0,
-      total: (json['total'] as num? ?? 0.0).toDouble(),
+      data: (json['data'] as String?) ??
+          DateTime.now().toIso8601String().substring(0, 10),
+      quantidade:
+          _dbl(_pega(json, ['quantidade_entregas', 'quantidade'])).toInt(),
+      total: _dbl(_pega(json, ['total_ganhos', 'total'])),
       entregas: (json['entregas'] as List? ?? [])
           .map((e) => GanhoEntrega.fromJson(e as Map<String, dynamic>))
           .toList(),

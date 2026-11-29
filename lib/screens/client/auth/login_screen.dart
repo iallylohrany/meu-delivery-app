@@ -1,6 +1,8 @@
 import '../../../config/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/token_storage.dart';
+import '../../delivery/delivery_home_screen.dart';
 import '../client_home_screen.dart';
 import 'register_screen.dart';
 
@@ -41,9 +43,15 @@ class _LoginScreenState extends State<LoginScreen> {
         senha: _senhaController.text,
       );
 
+      final perfil = await TokenStorage.obterPerfil();
       if (!mounted) return;
+      // Perfil 4 = entregador; os demais caem no fluxo do cliente.
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const ClientHomeScreen()),
+        MaterialPageRoute(
+          builder: (_) => perfil == 4
+              ? const DeliveryHomeScreen()
+              : const ClientHomeScreen(),
+        ),
         (route) => false,
       );
     } on AuthException catch (e) {

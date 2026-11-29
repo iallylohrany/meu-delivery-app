@@ -370,6 +370,8 @@ class _PedidoAcompanhamentoScreenState extends State<PedidoAcompanhamentoScreen>
         return Icons.restaurant;
       case StatusPedido.pronto:
         return Icons.takeout_dining;
+      case StatusPedido.despachado:
+        return Icons.two_wheeler;
       case StatusPedido.aCaminho:
         return Icons.delivery_dining;
       case StatusPedido.entregue:
@@ -393,6 +395,8 @@ class _PedidoAcompanhamentoScreenState extends State<PedidoAcompanhamentoScreen>
         return 'A loja está preparando o seu pedido.';
       case StatusPedido.pronto:
         return 'Seu pedido está pronto e logo sai para entrega.';
+      case StatusPedido.despachado:
+        return 'Um entregador aceitou e está indo buscar o seu pedido.';
       case StatusPedido.aCaminho:
         return 'Seu pedido saiu para entrega.';
       case StatusPedido.entregue:
@@ -487,7 +491,8 @@ class _PedidoAcompanhamentoScreenState extends State<PedidoAcompanhamentoScreen>
   bool _mostraEntregador(Pedido pedido) {
     final nome = pedido.entregadorNome;
     if (nome == null || nome.trim().isEmpty) return false;
-    return pedido.status == StatusPedido.aCaminho ||
+    return pedido.status == StatusPedido.despachado ||
+        pedido.status == StatusPedido.aCaminho ||
         pedido.status == StatusPedido.entregue ||
         pedido.status == StatusPedido.naoEntregue;
   }
@@ -546,6 +551,7 @@ class _PedidoAcompanhamentoScreenState extends State<PedidoAcompanhamentoScreen>
     StatusPedido.aguardandoConfirmacao,
     StatusPedido.emPreparo,
     StatusPedido.pronto,
+    StatusPedido.despachado,
     StatusPedido.aCaminho,
     StatusPedido.entregue,
   ];
